@@ -1,0 +1,11 @@
+Billing Period,Cost Centre Code,Cost Centre Name,Number Count,Invoice Row Count,Monthly Amount Total EUR
+2026-01,BG00000100,Finance,2,6,23.26
+2026-01,BG00000200,Information Technology,2,5,13.81
+2026-01,BG00000300,Operations,1,3,10.22
+2026-01,BG00000400,Human Resources,1,2,6.13
+2026-01,BG00000500,Sales,1,2,7.16
+2026-02,,Unassigned,1,2,10.23
+2026-02,BG00000100,Finance,2,7,29.65
+2026-02,BG00000200,Information Technology,2,5,15.09
+2026-02,BG00000300,Operations,1,3,53.68
+2026-02,BG00000400,Human Resources,1,3,3.57

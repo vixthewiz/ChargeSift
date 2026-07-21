@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ChargeSift">
+  <rect width="64" height="64" rx="13" fill="#0b1720"/>
+  <path d="M43 17H28c-7 0-12 5-12 12s5 12 12 12h8c2 0 4 2 4 4s-2 4-4 4H18" fill="none" stroke="#5fd2c8" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="47" cy="17" r="4" fill="#fff"/>
+</svg>

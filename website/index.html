@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ChargeSift is deterministic telecom invoice reconciliation, guided by Codex. Explore a synthetic audit demo built for OpenAI Build Week.">
+  <meta name="theme-color" content="#0b1720">
+  <meta property="og:title" content="ChargeSift — deterministic telecom invoice reconciliation">
+  <meta property="og:description" content="A Codex-native workflow for validating, reconciling, comparing, and explaining telecom invoice data.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <title>ChargeSift | Telecom invoice reconciliation</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav shell" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="ChargeSift home">Charge<span>Sift</span></a>
+      <div class="nav-links">
+        <a href="#workflow">How it works</a>
+        <a href="#findings">Demo findings</a>
+        <a href="#outputs">Outputs</a>
+        <a href="#security">Security</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Codex-native · deterministic by design</p>
+          <h1>ChargeSift</h1>
+          <p class="hero-line">Deterministic telecom invoice reconciliation, guided by Codex.</p>
+          <p class="hero-detail">ChargeSift validates telecom billing data, matches charges to effective-dated phone assignments, compares monthly costs, and turns Python-detected anomalies into a focused audit package.</p>
+          <div class="actions">
+            <a class="button primary" href="demo/dashboard.html">View the interactive demo</a>
+            <a class="button secondary" href="https://github.com/vixthewiz/ChargeSift">View on GitHub</a>
+          </div>
+          <p class="hero-note">Static synthetic demo. No login, backend, or runtime API key.</p>
+        </div>
+        <aside class="hero-panel" aria-label="ChargeSift workflow summary">
+          <p class="panel-label">Audit pipeline</p>
+          <ol>
+            <li><span>01</span>Validate schemas and periods</li>
+            <li><span>02</span>Match by Mobile Number</li>
+            <li><span>03</span>Compare monthly costs</li>
+            <li><span>04</span>Explain detected evidence</li>
+          </ol>
+          <div class="panel-result"><span>Result</span><strong>Review-ready audit package</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section problem" aria-labelledby="problem-title">
+      <div class="shell split">
+        <div>
+          <p class="kicker">The problem</p>
+          <h2 id="problem-title">Billing lines multiply. Ownership keeps moving.</h2>
+        </div>
+        <div class="prose">
+          <p>A single phone number can produce monthly fees, discounts, usage, roaming, device instalments, and corrections. Meanwhile, employee assignments and cost-centre structures change on their own timelines.</p>
+          <p>That makes a simple invoice total insufficient. Finance and IT need a traceable way to connect each line to the right number, assignment period, and cost centre—without losing adjustments or silently removing duplicates.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="workflow" aria-labelledby="workflow-title">
+      <div class="shell">
+        <p class="kicker">How it works</p>
+        <h2 id="workflow-title">From raw files to an auditable review queue</h2>
+        <ol class="workflow" aria-label="ChargeSift process">
+          <li><span class="step-number">01</span><strong>Validate</strong><small>Schema, dates, amounts, and continuity</small></li>
+          <li><span class="step-number">02</span><strong>Reconcile</strong><small>Phone assignments and cost centres</small></li>
+          <li><span class="step-number">03</span><strong>Compare</strong><small>Latest and previous billing periods</small></li>
+          <li><span class="step-number">04</span><strong>Explain</strong><small>Existing anomaly evidence only</small></li>
+          <li><span class="step-number">05</span><strong>Report</strong><small>Static audit and dashboard outputs</small></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="trust-title">
+      <div class="shell">
+        <p class="kicker">Trust model</p>
+        <h2 id="trust-title">Calculation and interpretation stay separate</h2>
+        <div class="trust-grid">
+          <article class="trust-card python-card">
+            <p class="card-tag">Source of truth</p>
+            <h3>Deterministic Python</h3>
+            <ul>
+              <li>Input validation and effective-date matching</li>
+              <li>Decimal monetary totals and allocations</li>
+              <li>Month-over-month comparisons</li>
+              <li>Anomaly types, thresholds, and evidence</li>
+            </ul>
+          </article>
+          <article class="trust-card codex-card">
+            <p class="card-tag">Narrative layer</p>
+            <h3>Codex / GPT-5.6</h3>
+            <ul>
+              <li>Explain anomalies already detected by Python</li>
+              <li>Prioritize items for human review</li>
+              <li>Suggest non-destructive manual checks</li>
+              <li>Organize an executive narrative</li>
+            </ul>
+          </article>
+        </div>
+        <p class="trust-note"><strong>Codex never becomes the calculator.</strong> It cannot create new anomalies, monetary values, or automatic financial decisions.</p>
+      </div>
+    </section>
+
+    <section class="section findings" id="findings" aria-labelledby="findings-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="kicker">Synthetic demo</p><h2 id="findings-title">Key deterministic findings</h2></div>
+          <p>Compared billing periods <strong>2026-01</strong> and <strong>2026-02</strong>.</p>
+        </div>
+        <div class="metrics" aria-label="Latest billing period summary">
+          <article><span>Latest total</span><strong>EUR 112.22</strong><small>2026-02</small></article>
+          <article><span>Matched numbers</span><strong>6</strong><small>At month-end</small></article>
+          <article><span>Unmatched numbers</span><strong>1</strong><small>Needs assignment review</small></article>
+          <article><span>Review items</span><strong>10</strong><small>Deterministically detected</small></article>
+        </div>
+        <div class="finding-list">
+          <article><span class="severity high">High</span><h3>Unknown assignment and cost centre</h3><p>Mobile Number 359880000108 has no assignment or cost-centre allocation at the February billing month-end.</p></article>
+          <article><span class="severity high">High</span><h3>High-value roaming line</h3><p>A EUR 43.46 line for Mobile Number 359880000103 met the high-value threshold and drove a significant monthly increase.</p></article>
+          <article><span class="severity high">High</span><h3>Duplicate retained for review</h3><p>An identical invoice row for Mobile Number 359880000105 occurs twice. Both rows remain in the monetary total.</p></article>
+          <article><span class="severity medium">Medium</span><h3>Refund or correction preserved</h3><p>A EUR -2.56 provider refund or correction remains in totals and is flagged for manual verification.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="outputs" aria-labelledby="outputs-title">
+      <div class="shell">
+        <p class="kicker">Public demo artifacts</p>
+        <h2 id="outputs-title">Inspect the complete synthetic audit package</h2>
+        <div class="outputs-grid">
+          <a class="output featured" href="demo/dashboard.html"><span>HTML</span><strong>Interactive dashboard</strong><small>Responsive audit summary and expandable evidence</small></a>
+          <a class="output featured" href="demo/audit-report.md"><span>MD</span><strong>Markdown audit report</strong><small>Portable narrative and prioritized review queue</small></a>
+          <a class="output" href="demo/monthly_number_summary.csv"><span>CSV</span><strong>Monthly number summary</strong><small>Assignments, classifications, totals, and anomalies</small></a>
+          <a class="output" href="demo/cost_center_summary.csv"><span>CSV</span><strong>Cost-centre summary</strong><small>Period totals by organizational allocation</small></a>
+          <a class="output" href="demo/month_over_month.csv"><span>CSV</span><strong>Month-over-month</strong><small>Number-level differences and change indicators</small></a>
+          <a class="output" href="demo/review_required.csv"><span>CSV</span><strong>Review required</strong><small>Deterministic anomaly evidence queue</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section security" id="security" aria-labelledby="security-title">
+      <div class="shell security-grid">
+        <div><p class="kicker">Privacy and security</p><h2 id="security-title">Local by architecture, cautious by default</h2><p>The public showcase contains synthetic data only. ChargeSift itself is a file-based Codex skill, not a hosted financial system.</p></div>
+        <ul class="check-list">
+          <li>Raw source CSV files are never modified</li>
+          <li>No runtime OpenAI API key or AWS secret</li>
+          <li>No network calls from generated reports</li>
+          <li>No database, backend, or authentication</li>
+          <li>No automatic disputes or financial actions</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section install" aria-labelledby="install-title">
+      <div class="shell install-grid">
+        <div><p class="kicker">Run as a Codex skill</p><h2 id="install-title">Bring your invoice files to the repository</h2><p>Clone the repository, open it in Codex, place approved files in a local data directory, and ask ChargeSift to run the audit workflow. No runtime API key is required.</p><a class="text-link" href="https://github.com/vixthewiz/ChargeSift#readme">Read complete installation and usage instructions <span aria-hidden="true">→</span></a></div>
+        <pre aria-label="Example ChargeSift request"><code>Run ChargeSift against data/demo.
+Compare the latest two invoice periods
+and create an audit package.</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div><strong>ChargeSift</strong><p>An OpenAI Build Week project. Not affiliated with any telecom provider.</p></div>
+      <div><a href="https://github.com/vixthewiz/ChargeSift">GitHub repository</a><span>© <span id="year">2026</span></span></div>
+    </div>
+  </footer>
+</body>
+</html>

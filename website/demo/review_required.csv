@@ -1,0 +1,11 @@
+Anomaly Code,Billing Period,Mobile Number,Message,Amount EUR,Source File,Source Row
+INACTIVE_ASSIGNMENT,2026-01,359880000106,Invoice matched an inactive assignment,,,
+HIGH_VALUE_LINE,2026-02,359880000103,Invoice line meets the high-value threshold,43.46,invoice_a_2026-02.csv,10
+DUPLICATE_INVOICE_ROW,2026-02,359880000105,Identical row occurs 2 times and is retained,,invoice_a_2026-02.csv,15
+INACTIVE_ASSIGNMENT,2026-02,359880000106,Invoice matched an inactive assignment,,,
+NEGATIVE_ADJUSTMENT,2026-02,359880000106,Negative refund or correction line retained,-2.56,invoice_a_2026-02.csv,19
+UNKNOWN_MSISDN,2026-02,359880000108,No assignment at billing month-end,,,
+MISSING_COST_CENTER,2026-02,359880000108,No cost centre available without an assignment,,,
+SIGNIFICANT_MONTHLY_INCREASE,2026-02,359880000103,Monthly increase meets both thresholds,43.46,,
+DISAPPEARED_NUMBER,2026-02,359880000107,Number is absent from the current month,,,
+NEW_NUMBER,2026-02,359880000108,Number is new in the current month,,,
