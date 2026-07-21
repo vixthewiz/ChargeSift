@@ -1,0 +1,10 @@
+﻿msisdn,iccid,employee_id,employee_name,device,cost_center_code,status,effective_from,effective_to,notes
+359880000101,8940000000000000101,E001,Alex Morgan,iPhone 14,BG00000100,active,2025-01-01,,
+359880000102,8940000000000000102,E002,Maya Chen,Samsung Galaxy S23,BG00000200,active,2025-01-01,,
+359880000103,8940000000000000103,E003,Daniel Petrov,Google Pixel 8,BG00000300,active,2025-01-01,,Business travel expected
+359880000104,8940000000000000104,E004,Nina Ivanova,iPhone 13,BG00000300,active,2025-01-01,2025-11-30,Moved from Operations
+359880000104,8940000000000000104,E004,Nina Ivanova,iPhone 13,BG00000200,active,2025-12-01,,Transferred to IT
+359880000105,8940000000000000105,E005,Sam Wilson,Samsung Galaxy A54,BG00000100,active,2025-01-01,,Device instalment active
+359880000106,8940000000000000106,E006,Elena Rossi,Nokia XR21,BG00000400,active,2025-01-01,2025-11-30,Employment ended
+359880000106,8940000000000000106,E006,Elena Rossi,Nokia XR21,BG00000400,inactive,2025-12-01,,Charges after this date require review
+359880000107,8940000000000000107,E007,Omar Haddad,iPhone SE,BG00000500,active,2025-01-01,,
