@@ -8,9 +8,10 @@ import csv
 import json
 import sys
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timezone
 from decimal import Decimal
+from enum import StrEnum
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -25,6 +26,34 @@ from chargesift.validator import (
 
 
 ZERO = Decimal("0")
+
+
+class ServiceLineType(StrEnum):
+    MONTHLY_FEE = "MONTHLY_FEE"
+    DISCOUNT = "DISCOUNT"
+    USAGE = "USAGE"
+    ROAMING = "ROAMING"
+    DEVICE_INSTALMENT = "DEVICE_INSTALMENT"
+    REFUND_OR_CORRECTION = "REFUND_OR_CORRECTION"
+    OTHER = "OTHER"
+
+
+def classify_service_line(description: str) -> ServiceLineType:
+    """Classify a provider service description using deterministic known terms."""
+    normalized = " ".join(description.casefold().split())
+    if "discount" in normalized:
+        return ServiceLineType.DISCOUNT
+    if any(term in normalized for term in ("refund", "returned fee", "credit", "correction", "adjustment")):
+        return ServiceLineType.REFUND_OR_CORRECTION
+    if "device" in normalized and any(term in normalized for term in ("instalment", "installment", "lease")):
+        return ServiceLineType.DEVICE_INSTALMENT
+    if "roaming" in normalized:
+        return ServiceLineType.ROAMING
+    if "monthly fee" in normalized:
+        return ServiceLineType.MONTHLY_FEE
+    if any(term in normalized for term in ("internet", "sms", "minute", "call", "data", "mb", "gb")):
+        return ServiceLineType.USAGE
+    return ServiceLineType.OTHER
 
 
 @dataclass(frozen=True)
@@ -44,6 +73,7 @@ class Anomaly:
     amount: Decimal | None = None
     source_file: str | None = None
     source_row: int | None = None
+    anomaly_id: str = ""
 
 
 @dataclass
@@ -61,6 +91,7 @@ class NumberResult:
     monthly_amount_total: Decimal = ZERO
     assigned: bool = False
     anomaly_codes: list[str] = field(default_factory=list)
+    service_line_classification_counts: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -210,6 +241,7 @@ def _reconcile_period(
         assignment = _assignment_at(assignments, mobile, reference)
         codes: set[str] = set()
         item = NumberResult(period, mobile, iccids, invoice_row_count=len(mobile_rows), monthly_amount_total=total)
+        item.service_line_classification_counts = dict(sorted(Counter(classify_service_line(row["Service Description"]).value for _, row in mobile_rows).items()))
         if assignment is None:
             _add_anomaly(anomalies, codes, Anomaly("UNKNOWN_MSISDN", period, mobile, "No assignment at billing month-end"))
             _add_anomaly(anomalies, codes, Anomaly("MISSING_COST_CENTER", period, mobile, "No cost centre available without an assignment"))
@@ -234,10 +266,12 @@ def _reconcile_period(
                 _add_anomaly(anomalies, codes, Anomaly("DUPLICATE_INVOICE_ROW", period, mobile, f"Identical row occurs {count} times and is retained", source_file=invoice_path.name, source_row=first_row))
         for row_number, row in mobile_rows:
             amount = Decimal(row["Amount EUR"])
+            line_type = classify_service_line(row["Service Description"])
             if amount >= thresholds.high_value_line:
                 _add_anomaly(anomalies, codes, Anomaly("HIGH_VALUE_LINE", period, mobile, "Invoice line meets the high-value threshold", amount, invoice_path.name, row_number))
-            if amount < ZERO:
-                _add_anomaly(anomalies, codes, Anomaly("NEGATIVE_ADJUSTMENT", period, mobile, "Negative invoice adjustment retained", amount, invoice_path.name, row_number))
+            if amount < ZERO and line_type in {ServiceLineType.REFUND_OR_CORRECTION, ServiceLineType.OTHER}:
+                label = "refund or correction" if line_type is ServiceLineType.REFUND_OR_CORRECTION else "unrecognized"
+                _add_anomaly(anomalies, codes, Anomaly("NEGATIVE_ADJUSTMENT", period, mobile, f"Negative {label} line retained", amount, invoice_path.name, row_number))
         if total >= thresholds.high_value_number_total:
             _add_anomaly(anomalies, codes, Anomaly("HIGH_VALUE_NUMBER_TOTAL", period, mobile, "Monthly number total meets the high-value threshold", total))
         item.anomaly_codes = sorted(codes)
@@ -345,7 +379,7 @@ def _write_outputs(result: ReconciliationResult, output_dir: Path) -> list[Path]
     json_path = output_dir / "reconciliation.json"
     json_path.write_text(json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8")
     number_path = output_dir / "monthly_number_summary.csv"
-    _write_csv(number_path, ("Billing Period", "Mobile Number", "Invoice ICCID Values", "Employee ID", "Employee Name", "Device", "Cost Centre Code", "Cost Centre Name", "Assignment Status", "Invoice Row Count", "Monthly Amount Total EUR", "Assigned", "Anomaly Codes"), ((x.billing_period, x.mobile_number, ";".join(x.invoice_iccid_values), x.employee_id, x.employee_name, x.device, x.cost_centre_code, x.cost_centre_name, x.assignment_status, x.invoice_row_count, str(x.monthly_amount_total), x.assigned, ";".join(x.anomaly_codes)) for x in result.number_results))
+    _write_csv(number_path, ("Billing Period", "Mobile Number", "Invoice ICCID Values", "Employee ID", "Employee Name", "Device", "Cost Centre Code", "Cost Centre Name", "Assignment Status", "Invoice Row Count", "Monthly Amount Total EUR", "Assigned", "Service Line Classifications", "Anomaly Codes"), ((x.billing_period, x.mobile_number, ";".join(x.invoice_iccid_values), x.employee_id, x.employee_name, x.device, x.cost_centre_code, x.cost_centre_name, x.assignment_status, x.invoice_row_count, str(x.monthly_amount_total), x.assigned, ";".join(f"{key}={value}" for key, value in x.service_line_classification_counts.items()), ";".join(x.anomaly_codes)) for x in result.number_results))
     cost_path = output_dir / "cost_center_summary.csv"
     _write_csv(cost_path, ("Billing Period", "Cost Centre Code", "Cost Centre Name", "Number Count", "Invoice Row Count", "Monthly Amount Total EUR"), ((x.billing_period, x.cost_centre_code, x.cost_centre_name, x.number_count, x.invoice_row_count, str(x.monthly_amount_total)) for x in result.cost_centre_results))
     comparison_path = output_dir / "month_over_month.csv"
@@ -375,6 +409,7 @@ def reconcile_data_dir(data_dir: Path | str, output_dir: Path | str | None = Non
     cost_results = _cost_centre_results(numbers, cost_centres)
     comparisons = _compare_months(numbers, periods, anomalies, thresholds)
     cost_comparisons = _compare_cost_centres(cost_results, periods)
+    anomalies = [replace(anomaly, anomaly_id=f"anomaly-{index:04d}") for index, anomaly in enumerate(anomalies, start=1)]
     result = ReconciliationResult(
         datetime.now(timezone.utc).isoformat(),
         [path.name for path in invoice_paths] + [COST_CENTRE_FILE, ASSIGNMENT_FILE],

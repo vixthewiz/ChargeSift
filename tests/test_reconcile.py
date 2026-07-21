@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from chargesift.reconcile import ReconciliationBlocked, Thresholds, reconcile_data_dir
+from chargesift.reconcile import ReconciliationBlocked, ServiceLineType, Thresholds, classify_service_line, reconcile_data_dir
 
 
 DEMO = Path(__file__).parents[1] / "data" / "demo"
@@ -123,6 +123,42 @@ def test_duplicate_and_negative_rows_retained() -> None:
     assert "DUPLICATE_INVOICE_ROW" in item.anomaly_codes
     assert number(result, "2026-02", "359880000106").monthly_amount_total == Decimal("3.57")
     assert "NEGATIVE_ADJUSTMENT" in anomaly_codes(result, "359880000106")
+
+
+def test_known_service_line_classifications() -> None:
+    assert classify_service_line("Monthly fee") is ServiceLineType.MONTHLY_FEE
+    assert classify_service_line("40% discount on monthly fee for 24 months") is ServiceLineType.DISCOUNT
+    assert classify_service_line("Mobile Internet (MB)") is ServiceLineType.USAGE
+    assert classify_service_line("Daily fee - Business Roaming Revolution, Zone 2") is ServiceLineType.ROAMING
+    assert classify_service_line("Device lease instalment") is ServiceLineType.DEVICE_INSTALMENT
+    assert classify_service_line("Refund of fees from previous invoice") is ServiceLineType.REFUND_OR_CORRECTION
+    assert classify_service_line("Unmapped provider service") is ServiceLineType.OTHER
+
+
+def test_discounts_remain_in_totals_without_review_anomalies() -> None:
+    result = reconcile_data_dir(DEMO)
+    assert number(result, "2026-01", "359880000101").monthly_amount_total == Decimal("9.20")
+    assert number(result, "2026-01", "359880000101").service_line_classification_counts["DISCOUNT"] == 1
+    assert all(not (item.code == "NEGATIVE_ADJUSTMENT" and item.source_file == "invoice_a_2026-01.csv" and item.source_row == 3) for item in result.anomalies)
+
+
+def test_refund_remains_negative_adjustment() -> None:
+    result = reconcile_data_dir(DEMO)
+    adjustments = [item for item in result.anomalies if item.code == "NEGATIVE_ADJUSTMENT"]
+    assert len(adjustments) == 1
+    assert adjustments[0].mobile_number == "359880000106"
+    assert adjustments[0].amount == Decimal("-2.56")
+    assert adjustments[0].source_file == "invoice_a_2026-02.csv"
+    assert adjustments[0].source_row == 19
+
+
+def test_unrecognized_negative_line_uses_safe_review_fallback(data_dir: Path) -> None:
+    path = data_dir / "invoice_a_2026-02.csv"
+    rows = read_rows(path)
+    rows[18][3] = "Unmapped provider rebate"
+    write_rows(path, rows)
+    adjustments = [item for item in reconcile_data_dir(data_dir).anomalies if item.code == "NEGATIVE_ADJUSTMENT"]
+    assert any(item.source_row == 19 and item.message == "Negative unrecognized line retained" for item in adjustments)
 
 
 def test_high_value_anomalies() -> None:
